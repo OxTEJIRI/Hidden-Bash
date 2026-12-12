@@ -51,21 +51,38 @@ async function getPermit(contract: string, signer: JsonRpcSigner): Promise<Permi
 export async function decryptMine(contract: string, signer: JsonRpcSigner, handle: string): Promise<bigint> {
   const fhe = await getFhe();
   const p = await getPermit(contract, signer);
-  const res = await fhe.userDecrypt(
-    [{ handle, contractAddress: contract }],
-    p.privateKey,
-    p.publicKey,
-    p.signature.replace("0x", ""),
-    [contract],
-    p.user,
-    p.start,
-    p.days,
+  const res = await withRetry(
+    () =>
+      fhe.userDecrypt(
+        [{ handle, contractAddress: contract }],
+        p.privateKey,
+        p.publicKey,
+        p.signature.replace("0x", ""),
+        [contract],
+        p.user,
+        p.start,
+        p.days,
+      ),
+    6,
   );
   return BigInt(res[handle as `0x${string}`] as bigint | number | string);
 }
 
+// Right after a transaction the relayer needs a few seconds before a new ciphertext can be
+// decrypted ("not allowed for public decryption"), so keep trying for up to a minute.
+async function withRetry<T>(fn: () => Promise<T>, tries = 12, delayMs = 5000): Promise<T> {
+  for (let i = 1; ; i++) {
+    try {
+      return await fn();
+    } catch (e) {
+      if (i >= tries) throw e;
+      await new Promise((r) => setTimeout(r, delayMs));
+    }
+  }
+}
+
 export async function publicDecrypt(handle: string) {
   const fhe = await getFhe();
-  const res = await fhe.publicDecrypt([handle]);
+  const res = await withRetry(() => fhe.publicDecrypt([handle]));
   return { value: res.clearValues[handle as `0x${string}`], proof: res.decryptionProof };
 }
