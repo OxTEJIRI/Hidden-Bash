@@ -1,0 +1,870 @@
+[
+ {
+  "inputs": [
+   {
+    "internalType": "uint32",
+    "name": "_phaseSeconds",
+    "type": "uint32"
+   }
+  ],
+  "stateMutability": "nonpayable",
+  "type": "constructor"
+ },
+ {
+  "inputs": [],
+  "name": "AlreadyBid",
+  "type": "error"
+ },
+ {
+  "inputs": [],
+  "name": "AlreadyJoined",
+  "type": "error"
+ },
+ {
+  "inputs": [],
+  "name": "BadTarget",
+  "type": "error"
+ },
+ {
+  "inputs": [],
+  "name": "InvalidKMSSignatures",
+  "type": "error"
+ },
+ {
+  "inputs": [],
+  "name": "NotEnoughPlayers",
+  "type": "error"
+ },
+ {
+  "inputs": [],
+  "name": "NotHolder",
+  "type": "error"
+ },
+ {
+  "inputs": [],
+  "name": "NotHost",
+  "type": "error"
+ },
+ {
+  "inputs": [],
+  "name": "NotInRoom",
+  "type": "error"
+ },
+ {
+  "inputs": [],
+  "name": "RoomFull",
+  "type": "error"
+ },
+ {
+  "inputs": [
+   {
+    "internalType": "bytes32",
+    "name": "handle",
+    "type": "bytes32"
+   },
+   {
+    "internalType": "address",
+    "name": "sender",
+    "type": "address"
+   }
+  ],
+  "name": "SenderNotAllowedToUseHandle",
+  "type": "error"
+ },
+ {
+  "inputs": [],
+  "name": "TooEarly",
+  "type": "error"
+ },
+ {
+  "inputs": [],
+  "name": "WrongPhase",
+  "type": "error"
+ },
+ {
+  "inputs": [],
+  "name": "ZamaProtocolUnsupported",
+  "type": "error"
+ },
+ {
+  "anonymous": false,
+  "inputs": [
+   {
+    "indexed": true,
+    "internalType": "uint256",
+    "name": "roomId",
+    "type": "uint256"
+   },
+   {
+    "indexed": false,
+    "internalType": "uint8",
+    "name": "lot",
+    "type": "uint8"
+   },
+   {
+    "indexed": false,
+    "internalType": "uint8",
+    "name": "seat",
+    "type": "uint8"
+   }
+  ],
+  "name": "BidPlaced",
+  "type": "event"
+ },
+ {
+  "anonymous": false,
+  "inputs": [
+   {
+    "indexed": true,
+    "internalType": "uint256",
+    "name": "roomId",
+    "type": "uint256"
+   }
+  ],
+  "name": "GameEnded",
+  "type": "event"
+ },
+ {
+  "anonymous": false,
+  "inputs": [
+   {
+    "indexed": true,
+    "internalType": "uint256",
+    "name": "roomId",
+    "type": "uint256"
+   },
+   {
+    "indexed": false,
+    "internalType": "uint8",
+    "name": "players",
+    "type": "uint8"
+   }
+  ],
+  "name": "GameStarted",
+  "type": "event"
+ },
+ {
+  "anonymous": false,
+  "inputs": [
+   {
+    "indexed": true,
+    "internalType": "uint256",
+    "name": "roomId",
+    "type": "uint256"
+   },
+   {
+    "indexed": false,
+    "internalType": "uint8",
+    "name": "lot",
+    "type": "uint8"
+   },
+   {
+    "indexed": false,
+    "internalType": "bytes32",
+    "name": "winnerHandle",
+    "type": "bytes32"
+   }
+  ],
+  "name": "LotClosed",
+  "type": "event"
+ },
+ {
+  "anonymous": false,
+  "inputs": [
+   {
+    "indexed": true,
+    "internalType": "uint256",
+    "name": "roomId",
+    "type": "uint256"
+   },
+   {
+    "indexed": false,
+    "internalType": "uint8",
+    "name": "lot",
+    "type": "uint8"
+   },
+   {
+    "indexed": false,
+    "internalType": "uint8",
+    "name": "winner",
+    "type": "uint8"
+   },
+   {
+    "indexed": false,
+    "internalType": "int32",
+    "name": "points",
+    "type": "int32"
+   }
+  ],
+  "name": "LotWon",
+  "type": "event"
+ },
+ {
+  "anonymous": false,
+  "inputs": [
+   {
+    "indexed": true,
+    "internalType": "uint256",
+    "name": "roomId",
+    "type": "uint256"
+   },
+   {
+    "indexed": true,
+    "internalType": "address",
+    "name": "player",
+    "type": "address"
+   },
+   {
+    "indexed": false,
+    "internalType": "uint8",
+    "name": "seat",
+    "type": "uint8"
+   }
+  ],
+  "name": "PlayerJoined",
+  "type": "event"
+ },
+ {
+  "anonymous": false,
+  "inputs": [
+   {
+    "indexed": true,
+    "internalType": "uint256",
+    "name": "roomId",
+    "type": "uint256"
+   },
+   {
+    "indexed": false,
+    "internalType": "uint8",
+    "name": "holder",
+    "type": "uint8"
+   },
+   {
+    "indexed": false,
+    "internalType": "uint8",
+    "name": "thrower",
+    "type": "uint8"
+   },
+   {
+    "indexed": false,
+    "internalType": "bool",
+    "name": "timedOut",
+    "type": "bool"
+   }
+  ],
+  "name": "PotatoExploded",
+  "type": "event"
+ },
+ {
+  "anonymous": false,
+  "inputs": [
+   {
+    "indexed": true,
+    "internalType": "uint256",
+    "name": "roomId",
+    "type": "uint256"
+   },
+   {
+    "indexed": false,
+    "internalType": "uint8",
+    "name": "from",
+    "type": "uint8"
+   },
+   {
+    "indexed": false,
+    "internalType": "uint8",
+    "name": "to",
+    "type": "uint8"
+   },
+   {
+    "indexed": false,
+    "internalType": "uint8",
+    "name": "passCount",
+    "type": "uint8"
+   },
+   {
+    "indexed": false,
+    "internalType": "bytes32",
+    "name": "boomHandle",
+    "type": "bytes32"
+   }
+  ],
+  "name": "PotatoPassed",
+  "type": "event"
+ },
+ {
+  "anonymous": false,
+  "inputs": [
+   {
+    "indexed": true,
+    "internalType": "uint256",
+    "name": "roomId",
+    "type": "uint256"
+   },
+   {
+    "indexed": false,
+    "internalType": "uint8",
+    "name": "holder",
+    "type": "uint8"
+   }
+  ],
+  "name": "PotatoSafe",
+  "type": "event"
+ },
+ {
+  "anonymous": false,
+  "inputs": [
+   {
+    "indexed": true,
+    "internalType": "uint256",
+    "name": "roomId",
+    "type": "uint256"
+   },
+   {
+    "indexed": false,
+    "internalType": "uint8",
+    "name": "holder",
+    "type": "uint8"
+   }
+  ],
+  "name": "PotatoStarted",
+  "type": "event"
+ },
+ {
+  "anonymous": false,
+  "inputs": [
+   {
+    "indexed": false,
+    "internalType": "bytes32[]",
+    "name": "handlesList",
+    "type": "bytes32[]"
+   },
+   {
+    "indexed": false,
+    "internalType": "bytes",
+    "name": "abiEncodedCleartexts",
+    "type": "bytes"
+   }
+  ],
+  "name": "PublicDecryptionVerified",
+  "type": "event"
+ },
+ {
+  "anonymous": false,
+  "inputs": [
+   {
+    "indexed": true,
+    "internalType": "uint256",
+    "name": "roomId",
+    "type": "uint256"
+   },
+   {
+    "indexed": true,
+    "internalType": "address",
+    "name": "host",
+    "type": "address"
+   }
+  ],
+  "name": "RoomCreated",
+  "type": "event"
+ },
+ {
+  "inputs": [],
+  "name": "BOOM_PENALTY",
+  "outputs": [
+   {
+    "internalType": "int32",
+    "name": "",
+    "type": "int32"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ },
+ {
+  "inputs": [],
+  "name": "LOT_COUNT",
+  "outputs": [
+   {
+    "internalType": "uint8",
+    "name": "",
+    "type": "uint8"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ },
+ {
+  "inputs": [],
+  "name": "MAX_PLAYERS",
+  "outputs": [
+   {
+    "internalType": "uint8",
+    "name": "",
+    "type": "uint8"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ },
+ {
+  "inputs": [],
+  "name": "MIN_PLAYERS",
+  "outputs": [
+   {
+    "internalType": "uint8",
+    "name": "",
+    "type": "uint8"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ },
+ {
+  "inputs": [],
+  "name": "NO_WINNER",
+  "outputs": [
+   {
+    "internalType": "uint8",
+    "name": "",
+    "type": "uint8"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ },
+ {
+  "inputs": [],
+  "name": "STARTING_CHIPS",
+  "outputs": [
+   {
+    "internalType": "uint32",
+    "name": "",
+    "type": "uint32"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ },
+ {
+  "inputs": [],
+  "name": "THROW_BONUS",
+  "outputs": [
+   {
+    "internalType": "int32",
+    "name": "",
+    "type": "int32"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ },
+ {
+  "inputs": [
+   {
+    "internalType": "uint256",
+    "name": "roomId",
+    "type": "uint256"
+   },
+   {
+    "internalType": "uint8",
+    "name": "seat",
+    "type": "uint8"
+   }
+  ],
+  "name": "bidOf",
+  "outputs": [
+   {
+    "internalType": "euint32",
+    "name": "",
+    "type": "bytes32"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ },
+ {
+  "inputs": [
+   {
+    "internalType": "uint256",
+    "name": "roomId",
+    "type": "uint256"
+   }
+  ],
+  "name": "boomHandle",
+  "outputs": [
+   {
+    "internalType": "ebool",
+    "name": "",
+    "type": "bytes32"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ },
+ {
+  "inputs": [
+   {
+    "internalType": "uint256",
+    "name": "roomId",
+    "type": "uint256"
+   },
+   {
+    "internalType": "uint8",
+    "name": "seat",
+    "type": "uint8"
+   }
+  ],
+  "name": "chipsOf",
+  "outputs": [
+   {
+    "internalType": "euint32",
+    "name": "",
+    "type": "bytes32"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ },
+ {
+  "inputs": [
+   {
+    "internalType": "uint256",
+    "name": "roomId",
+    "type": "uint256"
+   }
+  ],
+  "name": "closeLot",
+  "outputs": [],
+  "stateMutability": "nonpayable",
+  "type": "function"
+ },
+ {
+  "inputs": [],
+  "name": "confidentialProtocolId",
+  "outputs": [
+   {
+    "internalType": "uint256",
+    "name": "",
+    "type": "uint256"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ },
+ {
+  "inputs": [],
+  "name": "createRoom",
+  "outputs": [
+   {
+    "internalType": "uint256",
+    "name": "roomId",
+    "type": "uint256"
+   }
+  ],
+  "stateMutability": "nonpayable",
+  "type": "function"
+ },
+ {
+  "inputs": [
+   {
+    "internalType": "uint256",
+    "name": "roomId",
+    "type": "uint256"
+   }
+  ],
+  "name": "fuseHandle",
+  "outputs": [
+   {
+    "internalType": "euint8",
+    "name": "",
+    "type": "bytes32"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ },
+ {
+  "inputs": [
+   {
+    "internalType": "uint256",
+    "name": "roomId",
+    "type": "uint256"
+   }
+  ],
+  "name": "getRoom",
+  "outputs": [
+   {
+    "internalType": "address",
+    "name": "host",
+    "type": "address"
+   },
+   {
+    "internalType": "enum HiddenBash.Phase",
+    "name": "phase",
+    "type": "uint8"
+   },
+   {
+    "internalType": "uint8",
+    "name": "lot",
+    "type": "uint8"
+   },
+   {
+    "internalType": "uint8",
+    "name": "holder",
+    "type": "uint8"
+   },
+   {
+    "internalType": "uint8",
+    "name": "thrower",
+    "type": "uint8"
+   },
+   {
+    "internalType": "uint8",
+    "name": "passCount",
+    "type": "uint8"
+   },
+   {
+    "internalType": "uint64",
+    "name": "deadline",
+    "type": "uint64"
+   },
+   {
+    "internalType": "address[]",
+    "name": "players",
+    "type": "address[]"
+   },
+   {
+    "internalType": "int32[]",
+    "name": "scores",
+    "type": "int32[]"
+   },
+   {
+    "internalType": "bool[]",
+    "name": "hasBid",
+    "type": "bool[]"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ },
+ {
+  "inputs": [
+   {
+    "internalType": "uint256",
+    "name": "roomId",
+    "type": "uint256"
+   }
+  ],
+  "name": "joinRoom",
+  "outputs": [],
+  "stateMutability": "nonpayable",
+  "type": "function"
+ },
+ {
+  "inputs": [
+   {
+    "internalType": "uint8",
+    "name": "lot",
+    "type": "uint8"
+   }
+  ],
+  "name": "lotValue",
+  "outputs": [
+   {
+    "internalType": "int32",
+    "name": "",
+    "type": "int32"
+   }
+  ],
+  "stateMutability": "pure",
+  "type": "function"
+ },
+ {
+  "inputs": [
+   {
+    "internalType": "uint256",
+    "name": "roomId",
+    "type": "uint256"
+   },
+   {
+    "internalType": "uint8",
+    "name": "to",
+    "type": "uint8"
+   }
+  ],
+  "name": "passPotato",
+  "outputs": [],
+  "stateMutability": "nonpayable",
+  "type": "function"
+ },
+ {
+  "inputs": [],
+  "name": "phaseSeconds",
+  "outputs": [
+   {
+    "internalType": "uint32",
+    "name": "",
+    "type": "uint32"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ },
+ {
+  "inputs": [
+   {
+    "internalType": "uint256",
+    "name": "roomId",
+    "type": "uint256"
+   },
+   {
+    "internalType": "externalEuint32",
+    "name": "encBid",
+    "type": "bytes32"
+   },
+   {
+    "internalType": "bytes",
+    "name": "inputProof",
+    "type": "bytes"
+   }
+  ],
+  "name": "placeBid",
+  "outputs": [],
+  "stateMutability": "nonpayable",
+  "type": "function"
+ },
+ {
+  "inputs": [
+   {
+    "internalType": "uint256",
+    "name": "roomId",
+    "type": "uint256"
+   },
+   {
+    "internalType": "uint8",
+    "name": "winner",
+    "type": "uint8"
+   },
+   {
+    "internalType": "bytes",
+    "name": "decryptionProof",
+    "type": "bytes"
+   }
+  ],
+  "name": "revealLot",
+  "outputs": [],
+  "stateMutability": "nonpayable",
+  "type": "function"
+ },
+ {
+  "inputs": [
+   {
+    "internalType": "uint256",
+    "name": "roomId",
+    "type": "uint256"
+   },
+   {
+    "internalType": "bool",
+    "name": "exploded",
+    "type": "bool"
+   },
+   {
+    "internalType": "bytes",
+    "name": "decryptionProof",
+    "type": "bytes"
+   }
+  ],
+  "name": "revealPass",
+  "outputs": [],
+  "stateMutability": "nonpayable",
+  "type": "function"
+ },
+ {
+  "inputs": [],
+  "name": "roomCount",
+  "outputs": [
+   {
+    "internalType": "uint256",
+    "name": "",
+    "type": "uint256"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ },
+ {
+  "inputs": [
+   {
+    "internalType": "uint256",
+    "name": "roomId",
+    "type": "uint256"
+   },
+   {
+    "internalType": "address",
+    "name": "player",
+    "type": "address"
+   }
+  ],
+  "name": "seatOf",
+  "outputs": [
+   {
+    "internalType": "bool",
+    "name": "seated",
+    "type": "bool"
+   },
+   {
+    "internalType": "uint8",
+    "name": "seat",
+    "type": "uint8"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ },
+ {
+  "inputs": [
+   {
+    "internalType": "uint256",
+    "name": "roomId",
+    "type": "uint256"
+   }
+  ],
+  "name": "startGame",
+  "outputs": [],
+  "stateMutability": "nonpayable",
+  "type": "function"
+ },
+ {
+  "inputs": [
+   {
+    "internalType": "uint256",
+    "name": "roomId",
+    "type": "uint256"
+   }
+  ],
+  "name": "timeoutPotato",
+  "outputs": [],
+  "stateMutability": "nonpayable",
+  "type": "function"
+ },
+ {
+  "inputs": [
+   {
+    "internalType": "uint256",
+    "name": "roomId",
+    "type": "uint256"
+   }
+  ],
+  "name": "winnerHandle",
+  "outputs": [
+   {
+    "internalType": "euint8",
+    "name": "",
+    "type": "bytes32"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ }
+]
