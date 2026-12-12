@@ -6,7 +6,8 @@ seeing a bid, a budget or the fuse.
 
 Built for the Zama Developer Program Mainnet Season 5: Confidential Gaming.
 
-- **Contract (Sepolia):** `TODO: paste address after deploy`
+- **Contract (Sepolia):**
+  [`0x7923B4eEf763b74271c5Ca94dF15eE48B4808e71`](https://sepolia.etherscan.io/address/0x7923B4eEf763b74271c5Ca94dF15eE48B4808e71)
 - **Play:** `TODO: paste frontend URL after deploy`
 - **Video:** `TODO`
 

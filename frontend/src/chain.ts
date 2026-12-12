@@ -1,7 +1,9 @@
 import { BrowserProvider, Contract, JsonRpcSigner } from "ethers";
 import abi from "./abi.json";
 
-export const CONTRACT_ADDRESS: string = import.meta.env.VITE_CONTRACT_ADDRESS ?? "";
+// Live Sepolia deployment. Override with VITE_CONTRACT_ADDRESS in frontend/.env to use your own.
+export const CONTRACT_ADDRESS: string =
+  import.meta.env.VITE_CONTRACT_ADDRESS || "0x7923B4eEf763b74271c5Ca94dF15eE48B4808e71";
 export const SEPOLIA_CHAIN_ID = 11155111n;
 export const EXPLORER = "https://sepolia.etherscan.io";
 
