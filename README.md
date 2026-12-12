@@ -96,12 +96,35 @@ Ended ◀──revealPass(true) / timeoutPotato── PotatoChecking ◀──pa
                                                    └──revealPass(false)──▶ PotatoPassing
 ```
 
+## Played end to end on Sepolia
+
+[`scripts/playtest.ts`](scripts/playtest.ts) plays a full two-player game against the live contract using Zama's real
+relayer and KMS. Room 1 result:
+
+| Step                          | What happened                                                                                     | Tx                                                                                                                |
+| ----------------------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Lot 1 sealed bids             | seat 0 bid 20, seat 1 bid 35 (both encrypted)                                                     | [bid](https://sepolia.etherscan.io/tx/0x3ce63f9d0fbbeee11787f13a69211ec0dc55b05793b05c67c16aafd0648218a1)         |
+| Lot 1 reveal                  | winner seat 1, accepted with a KMS proof                                                          | [reveal](https://sepolia.etherscan.io/tx/0x637203568e641cfb72b0b74b0c39c0e187b49423fabd2b84c96fcf101a60f422)      |
+| Lots 2 and 3                  | seat 0 wins lot 2 (50 vs 30), seat 1 wins lot 3 (40 vs 25)                                        | [lot 3 reveal](https://sepolia.etherscan.io/tx/0xb72bd9529c4ea1990025084a01e602235f0da488007adcf673505ce44cb98a4f) |
+| Private chips                 | each player decrypts only their own remaining chips: 50 and 25                                    | user decryption, no tx                                                                                            |
+| Hot Potato                    | four safe passes, then the fifth throw explodes                                                   | [boom](https://sepolia.etherscan.io/tx/0x15445135a1c2836ae16ef01a0d14bf6d5ed769f42abd59cf68a112f636fa537e)        |
+| Fairness check                | fuse publicly decrypted after the game: **5**, equal to the 5 passes                              | public decryption                                                                                                 |
+
+Final scores: seat 0 = 10 (50 − 40 for holding the potato), seat 1 = 130 (110 + 20 for the throw).
+
+Run it yourself (needs `MNEMONIC` with Sepolia ETH on accounts #0 and #2):
+
+```bash
+npx hardhat run scripts/playtest.ts --network sepolia
+```
+
 ## Project layout
 
 ```
 contracts/HiddenBash.sol   the game
 test/HiddenBash.ts         15 tests on the FHEVM mock (full game, ties, timeouts, forged proofs, ACL)
 deploy/deploy.ts           hardhat-deploy script (PHASE_SECONDS env, default 120)
+scripts/playtest.ts        full two-player game on Sepolia through the real relayer
 frontend/                  Vite + React app using @zama-fhe/relayer-sdk
 ```
 
