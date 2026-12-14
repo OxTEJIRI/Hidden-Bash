@@ -13,7 +13,8 @@ type Toast = { id: number; text: string };
 export default function App() {
   const [wallet, setWallet] = useState<Wallet | null>(null);
   const [roomId, setRoomId] = useState<bigint | null>(() => {
-    const r = new URLSearchParams(location.search).get("room");
+    // tolerate sloppy links like "?room=2." or "?room=%232": keep only the leading digits
+    const r = new URLSearchParams(location.search).get("room")?.match(/\d+/)?.[0];
     return r ? BigInt(r) : null;
   });
   const [room, setRoom] = useState<RoomState | null>(null);
@@ -251,6 +252,7 @@ function Home({
     });
   const join = () =>
     act("Joining room…", async () => {
+      if (!/^\d+$/.test(code.trim())) throw new Error("Enter the room number, e.g. 2");
       const id = BigInt(code.trim());
       const [seated] = await wallet.game.seatOf(id, wallet.address);
       if (!seated) await (await wallet.game.joinRoom(id)).wait();
